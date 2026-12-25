@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JeetZone — E-Sports Tournaments</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Jeet<span>Zone</span></div>
+    <div class="wallet-pill">Wallet: ₹<span id="balance">250</span></div>
+  </header>
+
+  <main class="container">
+    <section class="filters" id="gameFilters">
+      <button class="chip active" data-game="ALL">All</button>
+      <button class="chip" data-game="Free Fire Max">Free Fire Max</button>
+      <button class="chip" data-game="BGMI">BGMI</button>
+      <button class="chip" data-game="CODM">CODM</button>
+      <button class="chip" data-game="Ludo King">Ludo King</button>
+      <button class="chip" data-game="Valorant">Valorant</button>
+    </section>
+
+    <section class="grid" id="tournamentList"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
