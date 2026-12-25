@@ -1,30 +1,363 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JeetZone — E-Sports Tournaments</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0f1422;
+      --card: #141b2e;
+      --border: #25314d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #00e5ff;
+      --pink: #ff2e93;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #131c36 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; background: rgba(7, 9, 15, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.5px; }
+    .logo span { color: var(--cyan); text-shadow: 0 0 14px rgba(0,229,255,0.45); }
+    .wallet-btn {
+      background: linear-gradient(135deg, #162238, #1e2d4a);
+      border: 1px solid rgba(0,229,255,0.4); color: var(--text);
+      padding: 8px 13px; border-radius: 999px; font-weight: 700; cursor: pointer;
+    }
+    .wallet-btn span { color: var(--green); }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(0,229,255,0.12), rgba(255,46,147,0.12));
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.92rem; }
+
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .chip {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--cyan); color: #051018; font-weight: 800; border-color: var(--cyan); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-size: 0.78rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(0,229,255,0.14); color: var(--cyan); }
+    .prize { color: var(--green); font-weight: 800; font-size: 1.15rem; }
+    .meta { color: var(--muted); font-size: 0.86rem; }
+    .room-box {
+      background: #0b101d; border: 1px dashed #33456b; border-radius: 10px;
+      padding: 9px 11px; font-size: 0.85rem; color: var(--amber);
+    }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 11px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(90deg, var(--cyan), #38bdf8); color: #051018;
+    }
+    .btn.joined { background: #1e293b; color: var(--green); border: 1px solid rgba(34,197,94,0.4); cursor: default; }
+    .btn.secondary { background: #1d2840; color: var(--text); border: 1px solid var(--border); }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .leader-item { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #1f2b45; }
+    .leader-item:last-child { border-bottom: none; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(10, 14, 24, 0.95); border-top: 1px solid var(--border); padding: 8px 6px;
+    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.8rem; font-weight: 700; padding: 6px; cursor: pointer; }
+    .nav-btn.active { color: var(--cyan); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    input, select {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #090d17; color: var(--text);
+    }
+    .toast {
+      position: fixed; top: 70px; right: 16px; z-index: 60;
+      background: #111c2e; border: 1px solid var(--cyan); color: var(--text);
+      padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; display: none;
+    }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">Jeet<span>Zone</span></div>
-    <div class="wallet-pill">Wallet: ₹<span id="balance">250</span></div>
+  <header class="header">
+    <div class="logo">Jeet<span>Zone</span></div>
+    <button class="wallet-btn" onclick="openWalletModal()">Wallet: <span id="walletBalance">₹250</span></button>
   </header>
 
-  <main class="container">
-    <section class="filters" id="gameFilters">
-      <button class="chip active" data-game="ALL">All</button>
-      <button class="chip" data-game="Free Fire Max">Free Fire Max</button>
-      <button class="chip" data-game="BGMI">BGMI</button>
-      <button class="chip" data-game="CODM">CODM</button>
-      <button class="chip" data-game="Ludo King">Ludo King</button>
-      <button class="chip" data-game="Valorant">Valorant</button>
+  <div class="toast" id="toast"></div>
+
+  <main class="wrap">
+    <section id="tab-tournaments">
+      <div class="hero">
+        <h1>Play Multiplayer. Win Real Rewards.</h1>
+        <p>Join Free Fire Max, BGMI, CODM, Ludo King & Valorant rooms. Unlock Room ID & Password after joining.</p>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="tournamentGrid"></div>
     </section>
 
-    <section class="grid" id="tournamentList"></section>
+    <section id="tab-matches" class="hidden">
+      <div class="panel">
+        <h2 style="margin-bottom:10px;">My Joined Matches</h2>
+        <div id="myMatchesList"></div>
+      </div>
+    </section>
+
+    <section id="tab-wallet" class="hidden">
+      <div class="panel" style="margin-bottom:14px;">
+        <h2>Wallet Balance: <span id="walletTabBalance" style="color:var(--green);">₹250</span></h2>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" onclick="openWalletModal('deposit')">+ Add Money (UPI)</button>
+          <button class="btn secondary" onclick="openWalletModal('withdraw')">Withdraw UPI</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:8px;">Transactions</h3>
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <section id="tab-leaderboard" class="hidden">
+      <div class="panel">
+        <h2 style="margin-bottom:10px;">Top Players Leaderboard</h2>
+        <div id="leaderboardList"></div>
+      </div>
+    </section>
   </main>
 
-  <script src="app.js"></script>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tournaments" onclick="switchTab('tournaments')">Matches</button>
+    <button class="nav-btn" data-tab="matches" onclick="switchTab('matches')">My Rooms</button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')">Wallet</button>
+    <button class="nav-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">Leaders</button>
+  </nav>
+
+  <!-- Join Modal -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal">
+      <h3 id="joinTitle">Join Match</h3>
+      <p class="meta" id="joinMeta"></p>
+      <label class="meta">In-Game UID / IGN</label>
+      <input id="uidInput" placeholder="e.g. 192837465 (ArjunFF)" />
+      <div class="row">
+        <button class="btn secondary" onclick="closeModals()">Cancel</button>
+        <button class="btn" onclick="confirmJoin()">Confirm & Pay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wallet Modal -->
+  <div class="modal-backdrop" id="walletModal">
+    <div class="modal">
+      <h3 id="walletModalTitle">UPI Wallet</h3>
+      <select id="walletMode">
+        <option value="deposit">Deposit (Add Money)</option>
+        <option value="withdraw">Withdraw to UPI</option>
+      </select>
+      <input id="amountInput" type="number" min="10" placeholder="Amount in ₹ (e.g. 100)" />
+      <input id="upiInput" placeholder="UPI ID (e.g. arjun@upi)" />
+      <div class="row">
+        <button class="btn secondary" onclick="closeModals()">Close</button>
+        <button class="btn" onclick="submitWallet()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAMES = ["All", "Free Fire Max", "BGMI", "CODM", "Ludo King", "Valorant"];
+    const TOURNAMENTS = [
+      { id: "ff1", game: "Free Fire Max", title: "Bermuda One-Tap Squad", mode: "Squad", entry: 30, prize: 900, perKill: 15, time: "Today, 8:30 PM", room: "ID: 8841209 | Pass: 404" },
+      { id: "bg1", game: "BGMI", title: "Erangel Final Circle", mode: "Solo", entry: 50, prize: 1500, perKill: 20, time: "Today, 9:15 PM", room: "ID: 5510293 | Pass: 919" },
+      { id: "cd1", game: "CODM", title: "Hardpoint Pro Cup", mode: "5v5", entry: 40, prize: 1000, perKill: 0, time: "Tomorrow, 6:00 PM", room: "ID: 3392014 | Pass: 772" },
+      { id: "ld1", game: "Ludo King", title: "Turbo 1v1 Cash Table", mode: "1v1", entry: 20, prize: 36, perKill: 0, time: "Live Now", room: "Code: LD-77419" },
+      { id: "vl1", game: "Valorant", title: "Spike Rush Midnight", mode: "5v5", entry: 60, prize: 1800, perKill: 0, time: "Tomorrow, 10:00 PM", room: "Lobby: JZ-VAL-09" }
+    ];
+    const LEADERS = [
+      { name: "arjunpatel_7541", kills: 42, won: "₹3,450" },
+      { name: "ClutchKing_FF", kills: 37, won: "₹2,800" },
+      { name: "BGMI_Viper", kills: 31, won: "₹2,150" },
+      { name: "AimBotLite", kills: 26, won: "₹1,600" }
+    ];
+
+    const state = JSON.parse(localStorage.getItem("jeetzone_state") || "null") || {
+      balance: 250,
+      joined: {}, // id -> uid
+      tx: [{ label: "Welcome Bonus", amt: "+₹250", time: "Today" }]
+    };
+
+    let activeGame = "All";
+    let pendingMatchId = null;
+
+    function save() {
+      localStorage.setItem("jeetzone_state", JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = "none", 2400);
+    }
+
+    function renderFilters() {
+      document.getElementById("filters").innerHTML = GAMES.map(g =>
+        `<button class="chip ${g === activeGame ? "active" : ""}" onclick="setGame('${g}')">${g}</button>`
+      ).join("");
+    }
+
+    function setGame(g) {
+      activeGame = g;
+      renderFilters();
+      renderTournaments();
+    }
+
+    function renderTournaments() {
+      const list = activeGame === "All" ? TOURNAMENTS : TOURNAMENTS.filter(t => t.game === activeGame);
+      document.getElementById("tournamentGrid").innerHTML = list.map(t => {
+        const uid = state.joined[t.id];
+        return `
+          <article class="card">
+            <div class="row">
+              <span class="badge">${t.game}</span>
+              <span class="meta">${t.mode} • ${t.time}</span>
+            </div>
+            <h3>${t.title}</h3>
+            <div class="row">
+              <span class="prize">Prize: ₹${t.prize}</span>
+              <span class="meta">Entry: ₹${t.entry}</span>
+            </div>
+            <div class="meta">Per Kill: ${t.perKill ? `₹${t.perKill}` : "Win Based"}</div>
+            <div class="room-box">${uid ? `Unlocked (${uid}): ${t.room}` : "Room ID & Password unlocks after joining"}</div>
+            <button class="btn ${uid ? "joined" : ""}" onclick="${uid ? "" : `openJoin('${t.id}')`}">
+              ${uid ? "Joined ✓" : `Join Match (₹${t.entry})`}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderWalletAndMatches() {
+      document.getElementById("walletBalance").textContent = `₹${state.balance}`;
+      document.getElementById("walletTabBalance").textContent = `₹${state.balance}`;
+
+      const joinedIds = Object.keys(state.joined);
+      document.getElementById("myMatchesList").innerHTML = joinedIds.length
+        ? joinedIds.map(id => {
+            const t = TOURNAMENTS.find(x => x.id === id);
+            return `<div class="card" style="margin-bottom:10px;">
+              <strong>${t.title} (${t.game})</strong>
+              <span class="meta">UID: ${state.joined[id]}</span>
+              <div class="room-box">${t.room}</div>
+            </div>`;
+          }).join("")
+        : `<p class="meta">Abhi koi match join nahi kiya hai.</p>`;
+
+      document.getElementById("txList").innerHTML = state.tx.map(item =>
+        `<div class="leader-item"><span>${item.label} <small class="meta">(${item.time})</small></span><strong>${item.amt}</strong></div>`
+      ).join("");
+
+      document.getElementById("leaderboardList").innerHTML = LEADERS.map((p, i) =>
+        `<div class="leader-item"><span>#${i + 1} ${p.name} <small class="meta">• ${p.kills} kills</small></span><strong style="color:var(--green);">${p.won}</strong></div>`
+      ).join("");
+    }
+
+    function openJoin(id) {
+      const t = TOURNAMENTS.find(x => x.id === id);
+      pendingMatchId = id;
+      document.getElementById("joinTitle").textContent = `Join ${t.title}`;
+      document.getElementById("joinMeta").textContent = `Game: ${t.game} | Entry Fee: ₹${t.entry}`;
+      document.getElementById("uidInput").value = "";
+      document.getElementById("joinModal").classList.add("open");
+    }
+
+    function confirmJoin() {
+      const uid = document.getElementById("uidInput").value.trim();
+      if (!uid) return toast("In-Game UID / IGN daalo!");
+      const t = TOURNAMENTS.find(x => x.id === pendingMatchId);
+      if (state.balance < t.entry) return toast("Wallet balance kam hai! Pehle add karo.");
+      state.balance -= t.entry;
+      state.joined[t.id] = uid;
+      state.tx.unshift({ label: `Joined ${t.title}`, amt: `-₹${t.entry}`, time: "Just now" });
+      save();
+      closeModals();
+      renderAll();
+      toast("Match joined! Room ID unlock ho gaya.");
+    }
+
+    function openWalletModal(mode = "deposit") {
+      document.getElementById("walletMode").value = mode;
+      document.getElementById("amountInput").value = "";
+      document.getElementById("upiInput").value = "";
+      document.getElementById("walletModal").classList.add("open");
+    }
+
+    function submitWallet() {
+      const mode = document.getElementById("walletMode").value;
+      const amt = Number(document.getElementById("amountInput").value);
+      const upi = document.getElementById("upiInput").value.trim();
+      if (!amt || amt < 10) return toast("Kam se kam ₹10 daalo.");
+      if (!upi.includes("@")) return toast("Valid UPI ID daalo.");
+
+      if (mode === "deposit") {
+        state.balance += amt;
+        state.tx.unshift({ label: `UPI Deposit (${upi})`, amt: `+₹${amt}`, time: "Just now" });
+        toast(`₹${amt} wallet mein add ho gaye.`);
+      } else {
+        if (state.balance < amt) return toast("Withdraw ke liye balance kam hai.");
+        state.balance -= amt;
+        state.tx.unshift({ label: `UPI Withdraw (${upi})`, amt: `-₹${amt}`, time: "Just now" });
+        toast(`₹${amt} withdraw request recorded.`);
+      }
+      save();
+      closeModals();
+      renderAll();
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    }
+
+    function switchTab(tab) {
+      ["tournaments", "matches", "wallet", "leaderboard"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderTournaments();
+      renderWalletAndMatches();
+    }
+    renderAll();
+  </script>
 </body>
 </html>
