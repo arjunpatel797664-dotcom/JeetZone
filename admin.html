@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JeetZone Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #07090f; color: #f8fafc; margin: 0; padding: 16px; }
+    .box { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #141b2e; border: 1px solid #25314d; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    input, button { padding: 10px; border-radius: 10px; border: 1px solid #25314d; font-size: 0.95rem; }
+    input { background: #090d17; color: #f8fafc; width: 100%; }
+    button { background: #00e5ff; color: #051018; font-weight: 800; cursor: pointer; border: none; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #22304d; padding-top: 10px; }
+    .muted { color: #94a3b8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>JeetZone Admin Panel</h2>
+
+    <div class="card">
+      <label class="muted">Admin Key (X-Admin-Key)</label>
+      <input id="adminKey" type="password" placeholder="Render env ADMIN_KEY paste karo" />
+      <button onclick="loadUtrs()">Load UTR Requests</button>
+    </div>
+
+    <div class="card">
+      <h3>Update Room ID / Password</h3>
+      <input id="matchId" placeholder="match_id (e.g. ff1 or bg1)" />
+      <input id="roomText" placeholder="New room (e.g. ID: 9912345 | Pass: 555)" />
+      <button onclick="updateRoom()">Save Room</button>
+    </div>
+
+    <div class="card">
+      <h3>UTR Requests</h3>
+      <div id="utrList" class="muted">Key daal kar Load UTR Requests dabao.</div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://jeetzone-api.onrender.com";
+
+    function key() {
+      return document.getElementById("adminKey").value.trim();
+    }
+
+    async function updateRoom() {
+      const match_id = document.getElementById("matchId").value.trim();
+      const room = document.getElementById("roomText").value.trim();
+      const res = await fetch(`${API_BASE}/api/admin/room`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Key": key() },
+        body: JSON.stringify({ match_id, room })
+      });
+      const data = await res.json();
+      alert(res.ok ? "Room updated!" : (data.error || "Failed"));
+    }
+
+    async function loadUtrs() {
+      const res = await fetch(`${API_BASE}/api/admin/utrs`, {
+        headers: { "X-Admin-Key": key() }
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Unauthorized");
+
+      const el = document.getElementById("utrList");
+      if (!data.length) return (el.textContent = "Koi UTR request nahi hai.");
+
+      el.innerHTML = data.map(u => `
+        <div class="item">
+          <div>
+            <strong>#${u.id} ₹${u.amount}</strong> — UTR: <code>${u.utr}</code>
+            <div class="muted">UID: ${u.uid} | Status: ${u.status}</div>
+          </div>
+          <div class="row">
+            <button onclick="decideUtr(${u.id}, true)">Approve</button>
+            <button onclick="decideUtr(${u.id}, false)" style="background:#ef4444;color:#fff;">Reject</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function decideUtr(id, approve) {
+      const res = await fetch(`${API_BASE}/api/admin/utr/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Key": key() },
+        body: JSON.stringify({ id, approve })
+      });
+      if (res.ok) loadUtrs();
+      else alert("Action failed");
+    }
+  </script>
+</body>
+</html>
