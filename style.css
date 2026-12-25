@@ -1,0 +1,42 @@
+:root {
+  --bg: #0b0e14;
+  --card: #141923;
+  --text: #f3f6fc;
+  --muted: #9aa4b8;
+  --accent: #00e5ff;
+  --win: #22c55e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; background: #10151f; border-bottom: 1px solid #232b3b;
+}
+.brand { font-size: 1.35rem; font-weight: 800; }
+.brand span { color: var(--accent); }
+.wallet-pill {
+  background: #1b2434; padding: 7px 12px; border-radius: 999px; font-weight: 700;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+.filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+.chip {
+  background: var(--card); color: var(--muted); border: 1px solid #273144;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.chip.active { background: var(--accent); color: #061018; font-weight: 700; border-color: var(--accent); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+.card {
+  background: var(--card); border: 1px solid #222b3d; border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
+.prize { color: var(--win); font-weight: 800; font-size: 1.1rem; }
+.btn {
+  margin-top: auto; padding: 10px; border: none; border-radius: 10px;
+  background: var(--accent); color: #061018; font-weight: 700; cursor: pointer;
+}
+.btn:disabled { background: #2c374b; color: #94a3b8; cursor: default; }
